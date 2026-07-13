@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aguilar Analytics — Documentos y datos con orden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #101d33;
+    --ink-2: #17294a;
+    --ink-3: #1f3459;
+    --paper: #f4efe2;
+    --paper-dim: #b9bfce;
+    --gold: #d7a24f;
+    --teal: #55ad9e;
+    --line: rgba(244,239,226,0.08);
+    --line-strong: rgba(244,239,226,0.16);
+    --radius: 3px;
+    --display: 'Fraunces', serif;
+    --mono: 'JetBrains Mono', monospace;
+    --body: 'Inter', sans-serif;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--body);
+    line-height:1.55;
+    background-image:
+      repeating-linear-gradient(to bottom, var(--line) 0px, var(--line) 1px, transparent 1px, transparent 64px),
+      repeating-linear-gradient(to right, var(--line) 0px, var(--line) 1px, transparent 1px, transparent 64px);
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  img{ max-width:100%; display:block; }
+
+  .wrap{ max-width:1120px; margin:0 auto; padding:0 28px; }
+
+  .cell-tag{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.04em;
+    color:var(--gold);
+    text-transform:uppercase;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .cell-tag::before{
+    content:"";
+    width:7px; height:7px;
+    background:var(--gold);
+    display:inline-block;
+    border-radius:1px;
+  }
+
+  /* NAV */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(16,29,51,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-strong);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:76px;
+  }
+  .logo{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:20px;
+    letter-spacing:.01em;
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .logo span{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--teal);
+    border:1px solid var(--teal);
+    padding:2px 6px;
+    border-radius:var(--radius);
+  }
+  .nav-links{ display:flex; align-items:center; gap:34px; }
+  .nav-links a{
+    font-size:14px; color:var(--paper-dim);
+    transition:color .2s ease;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible{ color:var(--paper); }
+  .btn{
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:500;
+    padding:11px 20px;
+    border-radius:var(--radius);
+    border:1px solid var(--gold);
+    color:var(--ink);
+    background:var(--gold);
+    transition:transform .15s ease, box-shadow .15s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn:hover, .btn:focus-visible{
+    transform:translateY(-1px);
+    box-shadow:0 6px 18px rgba(215,162,79,.28);
+  }
+  .btn.ghost{
+    background:transparent; color:var(--paper); border-color:var(--line-strong);
+  }
+  .btn.ghost:hover{ border-color:var(--teal); color:var(--teal); box-shadow:none; }
+  .btn:focus-visible, a:focus-visible, .nav-links a:focus-visible{
+    outline:2px solid var(--teal); outline-offset:3px;
+  }
+  .menu-toggle{ display:none; background:none; border:none; color:var(--paper); font-size:22px; }
+
+  /* HERO */
+  .hero{ padding:120px 0 96px; }
+  .hero .cell-tag{ margin-bottom:22px; }
+  .hero h1{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(38px, 5.6vw, 66px);
+    line-height:1.06;
+    max-width:820px;
+    letter-spacing:-.01em;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--gold);
+  }
+  .hero p.lead{
+    margin-top:26px;
+    max-width:560px;
+    font-size:17px;
+    color:var(--paper-dim);
+  }
+  .hero-actions{ display:flex; gap:16px; margin-top:38px; flex-wrap:wrap; }
+
+  .hero-strip{
+    margin-top:80px;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    border-top:1px solid var(--line-strong);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .hero-strip div{
+    padding:20px 24px;
+    border-right:1px solid var(--line-strong);
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--paper-dim);
+  }
+  .hero-strip div:last-child{ border-right:none; }
+  .hero-strip strong{ display:block; color:var(--paper); font-size:14px; margin-bottom:4px; font-weight:600; }
+
+  /* SECTION HEADERS */
+  section{ padding:96px 0; border-top:1px solid var(--line-strong); }
+  .section-head{ max-width:620px; margin-bottom:56px; }
+  .section-head .cell-tag{ margin-bottom:16px; }
+  .section-head h2{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(28px, 3.4vw, 40px);
+    letter-spacing:-.01em;
+  }
+  .section-head p{ margin-top:14px; color:var(--paper-dim); font-size:15.5px; }
+
+  /* SERVICIOS */
+  .services{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .service-card{
+    background:var(--ink-2);
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius);
+    padding:36px 32px;
+    position:relative;
+    overflow:hidden;
+  }
+  .service-card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+  }
+  .service-card.line-a::before{ background:var(--gold); }
+  .service-card.line-b::before{ background:var(--teal); }
+  .service-card .tag{
+    font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase;
+  }
+  .service-card.line-a .tag{ color:var(--gold); }
+  .service-card.line-b .tag{ color:var(--teal); }
+  .service-card h3{
+    font-family:var(--display); font-weight:500; font-size:26px; margin-top:14px; margin-bottom:18px;
+  }
+  .service-card ul{ display:flex; flex-direction:column; gap:11px; margin-bottom:26px; }
+  .service-card li{
+    font-size:14.5px; color:var(--paper-dim);
+    padding-left:20px; position:relative;
+  }
+  .service-card li::before{
+    content:"—";
+    position:absolute; left:0; color:var(--paper-dim);
+  }
+  .service-card .price{
+    font-family:var(--mono); font-size:13px; color:var(--paper);
+    border-top:1px solid var(--line-strong); padding-top:18px;
+  }
+
+  /* PROCESO */
+  .steps{ display:grid; grid-template-columns:repeat(3, 1fr); gap:0; border-left:1px solid var(--line-strong); }
+  .step{ padding:8px 32px 8px 28px; border-right:1px solid var(--line-strong); }
+  .step .num{
+    font-family:var(--mono); font-size:13px; color:var(--gold);
+    display:block; margin-bottom:16px;
+  }
+  .step h4{ font-family:var(--display); font-size:20px; font-weight:500; margin-bottom:10px; }
+  .step p{ font-size:14px; color:var(--paper-dim); }
+
+  /* SOBRE MI */
+  .about{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:64px; align-items:start; }
+  .about-mark{
+    font-family:var(--mono);
+    font-size:120px;
+    line-height:1;
+    color:var(--ink-3);
+    font-weight:600;
+  }
+  .about h2{
+    font-family:var(--display); font-weight:500; font-size:clamp(26px,3vw,34px); margin-bottom:20px;
+  }
+  .about p{ color:var(--paper-dim); font-size:15.5px; margin-bottom:16px; max-width:520px; }
+  .skills{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+  .skills span{
+    font-family:var(--mono); font-size:12px; color:var(--paper);
+    border:1px solid var(--line-strong); padding:7px 12px; border-radius:var(--radius);
+  }
+
+  /* CONTACTO */
+  .contact-box{
+    background:var(--ink-2);
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius);
+    padding:56px;
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+    gap:48px;
+    align-items:center;
+  }
+  .contact-box h2{
+    font-family:var(--display); font-weight:500; font-size:clamp(26px,3.4vw,36px); margin-bottom:16px;
+  }
+  .contact-box p{ color:var(--paper-dim); font-size:15px; margin-bottom:28px; max-width:440px; }
+  .contact-actions{ display:flex; flex-direction:column; gap:14px; }
+  .contact-actions a.btn{ justify-content:center; width:100%; padding:14px 20px; font-size:14px; }
+  .contact-meta{
+    font-family:var(--mono); font-size:12.5px; color:var(--paper-dim);
+    display:flex; flex-direction:column; gap:10px;
+    border-left:1px solid var(--line-strong); padding-left:32px;
+  }
+  .contact-meta strong{ color:var(--paper); display:block; font-family:var(--body); font-size:13px; margin-bottom:2px; font-weight:600; }
+
+  footer{
+    border-top:1px solid var(--line-strong);
+    padding:32px 0;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--paper-dim);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+
+  @media (max-width: 860px){
+    .nav-links{
+      position:fixed; top:76px; left:0; right:0;
+      flex-direction:column; align-items:flex-start; gap:0;
+      background:var(--ink); border-bottom:1px solid var(--line-strong);
+      max-height:0; overflow:hidden; transition:max-height .25s ease;
+    }
+    .nav-links.open{ max-height:320px; }
+    .nav-links a{ padding:16px 28px; width:100%; border-bottom:1px solid var(--line); }
+    .nav-links .btn{ margin:16px 28px; }
+    .menu-toggle{ display:block; }
+    .hero-strip{ grid-template-columns:1fr; }
+    .hero-strip div{ border-right:none; border-bottom:1px solid var(--line-strong); }
+    .services{ grid-template-columns:1fr; }
+    .steps{ grid-template-columns:1fr; border-left:none; }
+    .step{ border-right:none; border-left:1px solid var(--line-strong); padding:24px 28px; }
+    .about{ grid-template-columns:1fr; gap:24px; }
+    .about-mark{ font-size:64px; }
+    .contact-box{ grid-template-columns:1fr; padding:36px 28px; }
+    .contact-meta{ border-left:none; border-top:1px solid var(--line-strong); padding-left:0; padding-top:24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="logo">Aguilar<span>AA</span>Analytics</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#proceso">Cómo trabajo</a></li>
+      <li><a href="#sobre-mi">Sobre mí</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+      <li><a class="btn" href="https://wa.me/50495544786" target="_blank" rel="noopener">Escríbeme →</a></li>
+    </ul>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="cell-tag">=SERVICIOS.CATALOGO() · San Pedro Sula, Honduras</span>
+    <h1>Tus documentos y tus datos, <em>en orden.</em></h1>
+    <p class="lead">Aguilar Analytics ayuda a profesionales y pequeños negocios a presentarse mejor: hojas de vida y documentos impecables, y dashboards en Excel que convierten tus números en decisiones.</p>
+    <div class="hero-actions">
+      <a class="btn" href="https://wa.me/50495544786" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+      <a class="btn ghost" href="#servicios">Ver servicios</a>
+    </div>
+
+    <div class="hero-strip">
+      <div><strong>Línea A</strong>CV, cartas de presentación, apoyo académico y de formato, informes.</div>
+      <div><strong>Línea B</strong>Dashboards y análisis de datos en Excel para negocios pequeños.</div>
+      <div><strong>Entrega</strong>Cotización clara, plazos definidos, revisiones incluidas.</div>
+    </div>
+  </div>
+</section>
+
+<section id="servicios">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="cell-tag">Servicios</span>
+      <h2>Dos líneas, un mismo estándar</h2>
+      <p>Trabajo por proyecto, con precios definidos según el alcance. Sin contratos largos, sin letra pequeña.</p>
+    </div>
+
+    <div class="services">
+      <div class="service-card line-a">
+        <span class="tag">Línea A — Documentos</span>
+        <h3>Documentos profesionales</h3>
+        <ul>
+          <li>Hojas de vida y CV con diseño profesional</li>
+          <li>Cartas de presentación</li>
+          <li>Soporte técnico y de formato para trabajos académicos</li>
+          <li>Informes y reportes con presentación clara</li>
+        </ul>
+        <div class="price">Cotización según extensión y plazo</div>
+      </div>
+
+      <div class="service-card line-b">
+        <span class="tag">Línea B — Datos</span>
+        <h3>Análisis de datos y dashboards</h3>
+        <ul>
+          <li>Dashboards en Excel para ventas, inventario o finanzas</li>
+          <li>Organización y limpieza de datos existentes</li>
+          <li>Reportes visuales fáciles de leer para tu equipo</li>
+          <li>Plantillas reutilizables mes a mes</li>
+        </ul>
+        <div class="price">Cotización según tamaño del negocio</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="proceso">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="cell-tag">Cómo trabajo</span>
+      <h2>Un proceso simple, de principio a fin</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="num">01</span>
+        <h4>Contacto</h4>
+        <p>Me escribes por WhatsApp o Facebook y me cuentas qué necesitas.</p>
+      </div>
+      <div class="step">
+        <span class="num">02</span>
+        <h4>Cotización</h4>
+        <p>Te doy un precio y plazo claros antes de empezar, sin sorpresas.</p>
+      </div>
+      <div class="step">
+        <span class="num">03</span>
+        <h4>Entrega</h4>
+        <p>Recibes tu documento o dashboard, con una revisión incluida.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sobre-mi">
+  <div class="wrap about">
+    <div class="about-mark">AA</div>
+    <div>
+      <h2>Sobre mí</h2>
+      <p>Soy Germán Aguilar, con base en San Pedro Sula. Trabajo con Excel, análisis de datos, Word, PowerPoint y Canva para ayudarte a resolver dos cosas comunes: documentos que necesitan verse bien, y datos que necesitan tener sentido.</p>
+      <p>Aguilar Analytics nació para ofrecer ese apoyo de forma directa y accesible, sin la burocracia de una agencia grande.</p>
+      <div class="skills">
+        <span>Excel</span>
+        <span>Análisis de datos</span>
+        <span>Word</span>
+        <span>PowerPoint</span>
+        <span>Canva</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="wrap">
+    <div class="contact-box">
+      <div>
+        <h2>Hablemos de tu proyecto</h2>
+        <p>Cuéntame qué necesitas y te respondo con una cotización el mismo día.</p>
+        <div class="contact-actions">
+          <a class="btn" href="https://wa.me/50495544786" target="_blank" rel="noopener">WhatsApp: 9554-4786</a>
+          <a class="btn ghost" href="https://facebook.com" target="_blank" rel="noopener">Ver página de Facebook</a>
+        </div>
+      </div>
+      <div class="contact-meta">
+        <div><strong>Ubicación</strong>San Pedro Sula, Honduras</div>
+        <div><strong>Horario de respuesta</strong>Lunes a sábado, 8am–7pm</div>
+        <div><strong>Modalidad</strong>100% remoto</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+    <span>© 2026 Aguilar Analytics</span>
+    <span>San Pedro Sula, Honduras</span>
+  </div>
+</footer>
+
+<script>
+  const toggle = document.getElementById('menuToggle');
+  const links = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    const isOpen = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    links.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }));
+</script>
+
+</body>
+</html>
